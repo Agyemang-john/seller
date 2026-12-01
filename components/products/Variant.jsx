@@ -277,6 +277,7 @@ const VariantRow = ({
   variants: localVariants, setVariants: setLocalVariants,
   sizes = [], colors = [], variationOptions,
   variantImagePreviews = {}, setVariantImagePreviews,
+  pageStyle, // grocery / electronics / fashion / books: the category's kind (backend product/page_style.py)
 }) => {
   // Extra photos per variant are a paid feature (payments/entitlements.py).
   const { data: plan } = useSWR('/api/v1/vendor/plan/', fetcher, { revalidateOnFocus: false });
@@ -285,7 +286,7 @@ const VariantRow = ({
   const variations = variationOptions || FALLBACK_VARIATIONS;
   const axes = useMemo(() => formData.variation_axes || [], [formData.variation_axes]);
   const hasVersions = formData.variant !== 'None';
-  const types = useMemo(() => orderedTypes(variations, formData.product_type), [variations, formData.product_type]);
+  const types = useMemo(() => orderedTypes(variations, pageStyle), [variations, pageStyle]);
   const [quickOpen, setQuickOpen] = useState(localVariants.length === 0);
 
   // Parent `variants` state is the single source of truth; mirror it one-way into formData.

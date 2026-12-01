@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTheme } from '@mui/material/styles';
 import { createAxiosClient } from '@/utils/clientFetch';
 import SourcingPanel from './SourcingPanel';
+import OrderStatusControl from './OrderStatusControl';
+import MessageBuyerButton from './MessageBuyerButton';
 import { SHIPMENT_STATUS, getStatusEntry } from '@/theme/designTokens';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -403,7 +405,6 @@ export default function OrderDetailPage({ id }) {
 
   const [order, setOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [statusUpdating, setStatusUpdating] = useState(false);
   const [shipments, setShipments] = useState([]);
   // Held by Negromart's fraud check (backend: risk/): don't ship until cleared.
   const [held, setHeld] = useState(false);
@@ -432,46 +433,6 @@ export default function OrderDetailPage({ id }) {
     axiosClient.get(`/api/v1/risk/seller/orders/${id}/hold/`).then((r) => setHeld(!!r.data.held)).catch(() => {});
   }, []);
 
-
-    const handleStatusChange = useCallback(async (newStatus) => {
-        if (newStatus === order?.status) return;
-
-        const result = await Swal.fire({
-        title: 'Confirm Status Update',
-        text: `Are you sure you want to update the order status to "${newStatus}"? This will notify the customer.`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes, update it!',
-        cancelButtonText: 'Cancel',
-        });
-
-        if (!result.isConfirmed) return;
-
-        setStatusUpdating(true);
-        try {
-        const response = await axiosClient.put(`/api/v1/vendor/orders/${id}/status/`, { status: newStatus });
-        setOrder(response.data);
-        await Swal.fire({
-            title: 'Success',
-            text: 'Order status updated successfully.',
-            icon: 'success',
-            confirmButtonText: 'OK',
-        });
-        } catch (err) {
-        const errorMessage = err.response?.data?.detail || 'Failed to update status';
-        console.error('Status update error:', errorMessage);
-        await Swal.fire({
-            title: 'Error',
-            text: errorMessage,
-            icon: 'error',
-            confirmButtonText: 'OK',
-        });
-        } finally {
-        setStatusUpdating(false);
-        }
-    }, [id, order]);
 
   const handleBack = useCallback(() => {
     router.push('/orders');
@@ -559,22 +520,12 @@ export default function OrderDetailPage({ id }) {
               </Typography>
             </Paper>
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Paper sx={{ px: { xs: 1.5, sm: 2 }, py: 1, height: '100%' }}>
-              <Typography variant="overline" sx={{ mr: 3, display: { xs: 'block', sm: 'inline' } }}>Status</Typography>
-              <Select
-                value={order.status}
-                onChange={(e) => handleStatusChange(e.target.value)}
-                disabled={statusUpdating}
-                size="small"
-                sx={{ minWidth: 120, mt: { xs: 0, sm: 1 }, width: { xs: '100%', sm: 'auto' } }}
-              >
-                <MenuItem value="pending">Pending</MenuItem>
-                <MenuItem value="processing">Processing</MenuItem>
-                <MenuItem value="shipped">Shipped</MenuItem>
-                <MenuItem value="delivered">Delivered</MenuItem>
-                <MenuItem value="canceled">Canceled</MenuItem>
-              </Select>
+              <Typography variant="overline" sx={{ display: 'block' }}>Status</Typography>
+              <Box sx={{ mb: 1 }}>
+                <OrderStatusControl order={order} onChange={(data) => { setOrder(data); fetchShipments(); }} />
+              </Box>
             </Paper>
           </Grid>
         </Grid>
@@ -789,9 +740,12 @@ export default function OrderDetailPage({ id }) {
           >
             Back
           </Button>
-          <Button variant="outlined" color="primary" onClick={downloadInvoice}>
-            Download invoice
-          </Button>
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+            <MessageBuyerButton orderId={order.id} orderNumber={order.order_number} />
+            <Button variant="outlined" color="primary" onClick={downloadInvoice}>
+              Download invoice
+            </Button>
+          </Stack>
         </Stack>
       </Box>
     ) : (

@@ -6,7 +6,7 @@ import VariantRow from '../Variant';
 
 export default function VariantsSection({
   formData, setFormData, formErrors, variants, setVariants, sizes, colors, variationOptions,
-  variantImagePreviews, setVariantImagePreviews,
+  variantImagePreviews, setVariantImagePreviews, selectedCategory,
 }) {
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
@@ -16,6 +16,7 @@ export default function VariantsSection({
         formData={formData} setFormData={setFormData} formErrors={formErrors}
         variants={variants} setVariants={setVariants}
         sizes={sizes} colors={colors} variationOptions={variationOptions}
+        pageStyle={selectedCategory?.page_style}
         variantImagePreviews={variantImagePreviews}
         setVariantImagePreviews={setVariantImagePreviews}
       />

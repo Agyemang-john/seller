@@ -125,7 +125,7 @@ export default function SellExistingPage() {
                 <TextField select label="Condition" size="small" value={form.condition}
                            onChange={(e) => setForm({ ...form, condition: e.target.value })}>
                   <MenuItem value="new">New</MenuItem>
-                  <MenuItem value="refurbished">Refurbished</MenuItem>
+                  <MenuItem value="renewed">Renewed</MenuItem>
                   <MenuItem value="used">Used</MenuItem>
                 </TextField>
                 <TextField label="Your SKU (optional)" size="small" value={form.seller_sku}

@@ -6,7 +6,7 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import {
   Box, Stack, Typography, Tabs, Tab, TextField, InputAdornment,
   Chip, Button, Skeleton, Tooltip, Avatar, Paper, IconButton,
-  Select, MenuItem, FormControl, Pagination,
+  Select, MenuItem, FormControl, Pagination, Checkbox,
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   useMediaQuery, useTheme,
 } from '@mui/material';
@@ -76,9 +76,9 @@ function CustomerAvatar({ email }) {
 function SkeletonRows({ count = 6 }) {
   return Array.from({ length: count }).map((_, i) => (
     <TableRow key={i} sx={{ '&:last-child td': { border: 0 } }}>
-      {[120, 200, 110, 90, 100, 90, 90, 60].map((w, j) => (
+      {[18, 120, 200, 110, 90, 100, 90, 90, 90, 60].map((w, j) => (
         <TableCell key={j} sx={{ py: 2.25 }}>
-          <Skeleton variant="rounded" width={w} height={j === 5 || j === 6 ? 22 : 16} sx={{ borderRadius: j === 5 || j === 6 ? '6px' : '4px' }} />
+          <Skeleton variant="rounded" width={w} height={j === 6 || j === 7 ? 22 : 16} sx={{ borderRadius: j === 6 || j === 7 ? '6px' : '4px' }} />
         </TableCell>
       ))}
     </TableRow>
@@ -254,6 +254,39 @@ export default function OrderList() {
   }, [page, pageSize, status, queue, search]);
 
   useEffect(() => { loadData(); }, [loadData]);
+
+  // ── Bulk actions (backend: vendor/views.py BulkOrderStatusAPIView) ──
+  // Same rules as one order: only forward, each order checked on its own.
+  const [selected, setSelected] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  useEffect(() => { setSelected(new Set()); }, [data]);
+  const toggleOne = (id) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const allOnPage = data.length > 0 && data.every((o) => selected.has(o.id));
+  const toggleAll = () => setSelected(allOnPage ? new Set() : new Set(data.map((o) => o.id)));
+  const runBulk = async (nextStatus, verb) => {
+    setBulkBusy(true);
+    try {
+      const { data: res } = await createAxiosClient().post('/api/v1/vendor/orders/bulk-status/', {
+        ids: [...selected], status: nextStatus,
+      });
+      const done = res.updated?.length || 0;
+      const skipped = res.skipped || [];
+      if (done) toast.success(`${done} order${done === 1 ? '' : 's'} ${verb}.`);
+      if (skipped.length) {
+        const first = skipped[0];
+        toast.error(`${skipped.length} skipped. ${first.order_number || `#${first.id}`}: ${first.error}`, { duration: 6000 });
+      }
+      await loadData();
+    } catch (err) {
+      toast.error(err?.response?.data?.error || 'Could not update the orders.');
+    } finally {
+      setBulkBusy(false);
+    }
+  };
 
   // Debounced search
   const debounceRef = useRef(null);
@@ -452,12 +485,37 @@ export default function OrderList() {
       )}
 
       {/* ── Desktop: table ───────────────────────────────────────────────── */}
+      {!isMobile && selected.size > 0 && (
+        <Paper variant="outlined" sx={{ mb: 1.5, px: 2, py: 1, borderRadius: '12px', display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 700, mr: 1 }}>{selected.size} selected</Typography>
+          <Button size="small" variant="contained" disableElevation disabled={bulkBusy}
+            onClick={() => runBulk('processing', 'accepted')} sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}>
+            Accept &amp; start packing
+          </Button>
+          <Button size="small" variant="outlined" disabled={bulkBusy}
+            onClick={() => runBulk('shipped', 'marked as shipped')} sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px' }}>
+            Mark as shipped
+          </Button>
+          <Button size="small" component={Link} href="/tools/labels" sx={{ textTransform: 'none', fontWeight: 600 }}>
+            Print labels &amp; pick list
+          </Button>
+          <Box sx={{ flex: 1 }} />
+          <Button size="small" disabled={bulkBusy} onClick={() => setSelected(new Set())} sx={{ textTransform: 'none', color: 'text.secondary' }}>
+            Clear
+          </Button>
+        </Paper>
+      )}
       {!isMobile && (
         <Paper variant="outlined" sx={{ borderRadius: '16px', overflow: 'hidden' }}>
           <TableContainer>
             <Table sx={{ minWidth: 960 }}>
               <TableHead>
                 <TableRow sx={{ bgcolor: 'action.hover' }}>
+                  <TableCell padding="checkbox" sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+                    <Checkbox size="small" checked={allOnPage} indeterminate={selected.size > 0 && !allOnPage}
+                      onChange={toggleAll} disabled={isLoading || data.length === 0}
+                      inputProps={{ 'aria-label': 'Select all orders on this page' }} />
+                  </TableCell>
                   {['Order', 'Customer', 'Date', 'Amount', 'Payment', 'Status', 'Ship by', 'Delivery', ''].map((h, i) => (
                     <TableCell
                       key={i}
@@ -481,7 +539,7 @@ export default function OrderList() {
                   <SkeletonRows count={Math.min(pageSize, 8)} />
                 ) : data.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} sx={{ p: 0, border: 0 }}>
+                    <TableCell colSpan={10} sx={{ p: 0, border: 0 }}>
                       <EmptyState
                         filtered={isFiltered}
                         onClear={() => navigate({ status: '', filter: '', search: '', page: '' })}
@@ -502,6 +560,11 @@ export default function OrderList() {
                           '&:last-child td': { borderBottom: 0 },
                         }}
                       >
+                        <TableCell padding="checkbox" onClick={(e) => e.stopPropagation()}>
+                          <Checkbox size="small" checked={selected.has(order.id)} onChange={() => toggleOne(order.id)}
+                            inputProps={{ 'aria-label': `Select order ${order.order_number || order.id}` }} />
+                        </TableCell>
+
                         {/* Order # */}
                         <TableCell sx={{ py: 2.25 }}>
                           <Typography sx={{ fontFamily: 'var(--font-mono-stack), ui-monospace, monospace', fontWeight: 700, fontSize: 13 }} color="text.primary">

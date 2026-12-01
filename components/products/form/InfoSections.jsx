@@ -27,8 +27,8 @@ const Editor = dynamic(() => import('../Editor'), { ssr: false, loading: () => <
 export default function InfoSections({ formData, setField, selectedCategory, formErrors }) {
   const sections = formData.info_sections || [];
   const suggestions = useMemo(
-    () => suggestedTitles(selectedCategory, formData.product_type),
-    [selectedCategory, formData.product_type],
+    () => suggestedTitles(selectedCategory),
+    [selectedCategory],
   );
   const used = new Set(sections.map((s) => (s.title || '').trim().toLowerCase()));
   const unused = suggestions.filter((t) => !used.has(t.toLowerCase()));

@@ -38,12 +38,14 @@ const SUGGESTIONS = [
 const GENERAL = ['Item details', "What's in the box", 'Materials', 'Dimensions', 'How to use', 'Care instructions', 'Warranty'];
 
 /** Section names to offer for this category, best first. */
-export function suggestedTitles(category, productType) {
+export function suggestedTitles(category) {
   const text = [category?.title, category?.category?.title, category?.category?.main_category?.title]
     .filter(Boolean).join(' ').toLowerCase();
   const picked = [];
-  if (productType === 'grocery') picked.push(...SUGGESTIONS[3].titles);
-  if (productType === 'book') picked.push(...SUGGESTIONS[9].titles);
+  // The category's kind of page (backend product/page_style.py) also counts, so a
+  // grocery sub-category named "Croissants" still gets ingredients and nutrition.
+  if (category?.page_style === 'grocery') picked.push(...SUGGESTIONS[3].titles);
+  if (category?.page_style === 'books') picked.push(...SUGGESTIONS[9].titles);
   SUGGESTIONS.forEach((g) => { if (g.words.some((w) => text.includes(w))) picked.push(...g.titles); });
   picked.push(...GENERAL);
   return [...new Set(picked)];

@@ -7,12 +7,11 @@ import { fieldSx, FieldGroup } from './fields';
 
 const TITLE_MAX = 150;
 
+// Shown to shoppers as a "Renewed" or "Used" tag on the product and its cards.
 const CONDITIONS = [
-  { value: 'new', label: 'New' },
-  { value: 'used', label: 'Used' },
-  { value: 'refurbished', label: 'Refurbished' },
-  { value: 'book', label: 'Book' },
-  { value: 'grocery', label: 'Grocery' },
+  { value: 'new', label: 'New', hint: 'Brand new, unused, in its original packaging.' },
+  { value: 'renewed', label: 'Renewed', hint: 'Pre-owned, inspected and tested to work and look like new.' },
+  { value: 'used', label: 'Used', hint: 'Pre-owned and may show wear. Describe any marks in the listing.' },
 ];
 
 function CategoryPicker({ categories, value, onChange, error }) {
@@ -106,7 +105,8 @@ export default function BasicsSection({
             <TextField select label="Condition" size="small" fullWidth sx={fieldSx}
               value={formData.product_type || 'new'}
               onChange={(e) => setField('product_type', e.target.value)}
-              error={!!formErrors.product_type} helperText={formErrors.product_type}>
+              error={!!formErrors.product_type}
+              helperText={formErrors.product_type || CONDITIONS.find((c) => c.value === (formData.product_type || 'new'))?.hint}>
               {CONDITIONS.map((c) => <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>)}
             </TextField>
           </Grid>
