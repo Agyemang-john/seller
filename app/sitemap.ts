@@ -1,27 +1,31 @@
 import { MetadataRoute } from 'next';
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
-  const now = new Date().toISOString();
+// sitemap.xml for seller.negromart.com: the public pages that explain selling
+// on Negromart (app/(main)). The dashboard, sign-in and sign-up steps are
+// private and listed in robots.ts instead. No lastmod: these pages carry no
+// real "changed on" date, and a fake one ("now") gets ignored.
 
-  try {
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://seller.negromart.com').replace(/\/+$/, '');
 
+const PAGES: [path: string, priority: number][] = [
+  ['/', 1.0],
+  ['/fulfillment', 0.8],
+  ['/shipping', 0.8],
+  ['/advertising', 0.7],
+  ['/returns', 0.7],
+  ['/tutorials', 0.7],
+  ['/shipping-api', 0.6],
+  ['/developer-portal', 0.6],
+  ['/community', 0.5],
+  ['/blog', 0.5],
+  ['/careers', 0.5],
+  ['/museum', 0.4],
+];
 
-    // 🧭 Static pages (these never or rarely change)
-    const staticUrls: MetadataRoute.Sitemap = [
-      { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
-      // { url: `${baseUrl}/register`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
-    //   { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    //   { url: `${baseUrl}/help`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
-    //   { url: `${baseUrl}/privacy-policy`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
-    //   { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.4 },
-    ];
-
-    
-    // Combine all URLs together
-    return [...staticUrls];
-  } catch (error) {
-    console.error('Error generating sitemap:', error);
-    return [];
-  }
+export default function sitemap(): MetadataRoute.Sitemap {
+  return PAGES.map(([path, priority]) => ({
+    url: `${SITE}${path}`,
+    changeFrequency: path === '/' ? 'weekly' : 'monthly',
+    priority,
+  }));
 }

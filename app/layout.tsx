@@ -38,6 +38,13 @@ export const metadata: Metadata = {
   formatDetection: {
     telephone: false,
   },
+  // Bing Webmaster Tools ownership. (These lived in app/head.jsx, which the
+  // App Router never renders, so they weren't on the page.)
+  verification: {
+    other: {
+      "msvalidate.01": ["5DA71870689BE44E8BBAC87A7BF7461A", "347ABCC9900620D6D0780EB419BA2B57"],
+    },
+  },
   openGraph: {
     title: "Negromart Seller Center",
     description: "Connecting you to global buyers. Sell millions of affordable products from around the world on NegroMart.",
