@@ -17,6 +17,7 @@ import PrintOutlinedIcon from '@mui/icons-material/PrintOutlined';
 import QuickreplyOutlinedIcon from '@mui/icons-material/QuickreplyOutlined';
 import QrCode2OutlinedIcon from '@mui/icons-material/QrCode2Outlined';
 import ApiOutlinedIcon from '@mui/icons-material/ApiOutlined';
+import ShoppingCartCheckoutOutlinedIcon from '@mui/icons-material/ShoppingCartCheckoutOutlined';
 import PageContainer from '@/components/PageContainer';
 import { useTools } from '@/components/tools/ToolGate';
 
@@ -25,6 +26,7 @@ const ICONS = {
   profit_report: QueryStatsOutlinedIcon, price_insights: PriceChangeOutlinedIcon, auto_repricer: SyncAltOutlinedIcon,
   demand_insights: TravelExploreOutlinedIcon, promotions: CampaignOutlinedIcon, broadcasts: ForwardToInboxOutlinedIcon,
   labels: PrintOutlinedIcon, chat_tools: QuickreplyOutlinedIcon, store_link: QrCode2OutlinedIcon, api: ApiOutlinedIcon,
+  cart_offers: ShoppingCartCheckoutOutlinedIcon,
 };
 
 export default function ToolsPage() {

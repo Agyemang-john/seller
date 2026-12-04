@@ -97,6 +97,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'ads',         text: 'Sponsored ads', path: '/ads',         capability: CAP.MANAGE_CATALOG, keywords: 'advertising campaign promote boost' },
       { id: 'flash-sales', text: 'Flash sales',   path: '/flash-sales', capability: CAP.MANAGE_CATALOG, keywords: 'deal discount promotion' },
       { id: 'coupons',     text: 'Coupons',       path: '/coupons',     capability: CAP.MANAGE_CATALOG, keywords: 'discount code promotion voucher' },
+      { id: 'cart-offers', text: 'Cart offers',   path: '/tools/cart-offers', capability: CAP.MANAGE_CATALOG, keywords: 'abandoned cart discount shoppers basket special offer coupon remind' },
     ],
   },
   {
