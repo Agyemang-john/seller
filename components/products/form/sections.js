@@ -14,6 +14,7 @@ import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined';
 import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import MoreHorizOutlinedIcon from '@mui/icons-material/MoreHorizOutlined';
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 
 import BasicsSection from './BasicsSection';
 import MediaSection from './MediaSection';
@@ -23,6 +24,7 @@ import SpecsSection from './SpecsSection';
 import DescriptionSection from './DescriptionSection';
 import ShippingSection from './ShippingSection';
 import MoreDetailsSection from './MoreDetailsSection';
+import PaymentSection from './PaymentSection';
 import { plainText } from './fields';
 import { cleanValue, comboKey, optionLabel } from './variationOptions';
 import { deliveryOptionsError } from '../DeliveryOptions';
@@ -77,6 +79,14 @@ export const SECTIONS = [
     isComplete: ({ formData }) => (formData.available_in_regions?.length ?? 0) > 0
       && !deliveryOptionsError(formData.delivery_options || []),
     errorKeys: ['available_in_regions', 'delivery_options'],
+  },
+  {
+    // Pay in full / pay on delivery / deposit (paid plans), backend order/payment_split.py.
+    id: 'payment', title: 'How customers pay', subtitle: 'Online, on delivery or a deposit', icon: PaymentsOutlinedIcon,
+    optional: true,
+    component: PaymentSection,
+    isComplete: ({ formData }) => !!formData.payment_option,
+    errorKeys: ['payment_option', 'deposit_percent'],
   },
   {
     id: 'more', title: 'More details', subtitle: 'Returns, dates', icon: MoreHorizOutlinedIcon, optional: true,

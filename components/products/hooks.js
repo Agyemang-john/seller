@@ -64,6 +64,9 @@ export const useProductForm = (id = null) => {
     life: "",
     return_period_days: "",
     product_type: "new",
+    // How shoppers pay (form/PaymentSection.jsx): full | cod | deposit (+ 30/50/70).
+    payment_option: "full",
+    deposit_percent: 0,
     // Imported / made to order (backend product/sourcing.py). Days.
     fulfilment_type: "in_stock",
     sourcing_min_days: 0,
@@ -174,6 +177,8 @@ export const useProductForm = (id = null) => {
         mfd: data.mfd ? dayjs(data.mfd) : null,
         life: data.life ?? '',
         return_period_days: data.return_period_days ?? '',
+        payment_option: data.payment_option || 'full',
+        deposit_percent: data.deposit_percent || 0,
         product_type: data.product_type || 'new',
         fulfilment_type: data.fulfilment_type || 'in_stock',
         sourcing_min_days: data.sourcing_min_days || 0,

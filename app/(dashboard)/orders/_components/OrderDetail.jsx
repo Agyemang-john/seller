@@ -399,6 +399,24 @@ function ShipmentPanel({ orderId, existingShipments, onShipmentUpdated }) {
   );
 }
 
+// A cancelled line: who cancelled and why. Customer cancellations (before the
+// item shipped) don't count against the store's cancellation rate.
+function CancelledNote({ line }) {
+  if (line?.status !== 'canceled') return null;
+  const who = line.canceled_by === 'customer' ? 'Cancelled by the customer — don’t ship it'
+    : line.canceled_by === 'seller' ? 'Cancelled by you' : 'Cancelled';
+  return (
+    <Typography component="span" sx={{ display: 'block', mt: 0.5, fontSize: 12.5, fontWeight: 700, color: 'error.main' }}>
+      {who}
+      {line.refund_reason && line.canceled_by === 'customer' && (
+        <Typography component="span" sx={{ display: 'block', fontSize: 12.5, fontWeight: 400, color: 'text.secondary' }}>
+          {line.refund_reason.replace(/^Cancelled by the customer:\s*/, 'Reason: ')}
+        </Typography>
+      )}
+    </Typography>
+  );
+}
+
 export default function OrderDetailPage({ id }) {
   const axiosClient = createAxiosClient();
   const router = useRouter();
@@ -648,6 +666,7 @@ export default function OrderDetailPage({ id }) {
                     {variant && (
                       <Typography variant="caption" color="text.secondary">{variant}</Typography>
                     )}
+                    <CancelledNote line={product} />
                     <Stack direction="row" justifyContent="space-between" alignItems="baseline" sx={{ mt: 0.5 }}>
                       <Typography variant="body2" color="text.secondary">
                         {product.quantity} × GHS {product.price}
@@ -697,7 +716,10 @@ export default function OrderDetailPage({ id }) {
                       alt={product.product.title}
                     />
                   </TableCell>
-                  <TableCell >{product.product.title}</TableCell>
+                  <TableCell>
+                    {product.product.title}
+                    <CancelledNote line={product} />
+                  </TableCell>
                   <TableCell>
                     {product.variant 
                       ? (product.variant.option_label || [product.variant.size_name, product.variant.color_name].filter(Boolean).join(' / ')) || 'None'
@@ -714,6 +736,15 @@ export default function OrderDetailPage({ id }) {
           </Table>
         </Box>
         <Divider sx={{ my: 3 }} />
+
+        {/* Deposit paid online, rest in cash on delivery (backend order/payment_split.py). */}
+        {order.payment_method === 'part_payment' && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            Part paid: the customer paid GHS {Number(order.amount_paid || 0).toFixed(2)} online.
+            GHS {Number(order.balance_due || 0).toFixed(2)} is collected in cash on delivery
+            {order.vendors?.length > 1 ? ' (for the whole order, all stores)' : ''}.
+          </Alert>
+        )}
 
         {held && (
           <Alert severity="warning" sx={{ mb: 2 }}>
