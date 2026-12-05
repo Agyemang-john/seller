@@ -82,11 +82,12 @@ export const SECTIONS = [
   },
   {
     // Pay in full / pay on delivery / deposit (paid plans), backend order/payment_split.py.
-    id: 'payment', title: 'How customers pay', subtitle: 'Online, on delivery or a deposit', icon: PaymentsOutlinedIcon,
+    id: 'payment', title: 'How customers pay', subtitle: 'Online, on delivery, part payment', icon: PaymentsOutlinedIcon,
     optional: true,
     component: PaymentSection,
-    isComplete: ({ formData }) => !!formData.payment_option,
-    errorKeys: ['payment_option', 'deposit_percent'],
+    isComplete: ({ formData }) => formData.accepts_full !== false || !!formData.accepts_cod
+      || Number(formData.deposit_percent) > 0,
+    errorKeys: ['accepts_full', 'accepts_cod', 'deposit_percent'],
   },
   {
     id: 'more', title: 'More details', subtitle: 'Returns, dates', icon: MoreHorizOutlinedIcon, optional: true,
@@ -121,6 +122,9 @@ export function validateProduct({ formData, variants, isNew }) {
   if (!(formData.available_in_regions?.length > 0)) errors.available_in_regions = 'Choose at least one country.';
   const delivery = deliveryOptionsError(formData.delivery_options || []);
   if (delivery) errors.delivery_options = delivery;
+  if (formData.accepts_full === false && !formData.accepts_cod && !(Number(formData.deposit_percent) > 0)) {
+    errors.accepts_full = 'Choose at least one way customers can pay.';
+  }
   const sections = sectionsError(formData.info_sections);
   if (sections) errors.info_sections = sections;
 
