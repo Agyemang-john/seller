@@ -214,9 +214,14 @@ export const useProductForm = (id = null) => {
       setSelectedBrand(brands.find((b) => b.id === data.brand) || null);
     } catch (err) {
       console.error("Error fetching product by ID:", err);
-      setLoadError(err?.response?.status === 404
+      const status = err?.response?.status;
+      setLoadError(status === 404
         ? "This product doesn't exist, or it belongs to another store."
-        : 'The product could not be loaded. Check your connection and try again.');
+        : status >= 500
+          ? 'Something went wrong on our side while loading this product. Please try again in a moment.'
+          : err?.response
+            ? 'The product could not be loaded. Please try again.'
+            : 'The product could not be loaded. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
