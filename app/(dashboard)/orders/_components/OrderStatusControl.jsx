@@ -12,6 +12,7 @@ import {
   FormControlLabel, Radio, RadioGroup, Stack, TextField, Typography,
 } from '@mui/material';
 import { createAxiosClient } from '@/utils/clientFetch';
+import { storePayment } from './payment';
 
 const LABEL = {
   pending: 'New order',
@@ -35,7 +36,9 @@ export default function OrderStatusControl({ order, onChange }) {
   const current = order.seller_status || order.status;
   const next = NEXT[current];
   const canCancel = ['pending', 'processing', 'shipped'].includes(current);
-  const prepaid = order.payment_method && order.payment_method !== 'cash_on_delivery';
+  // What the customer paid online for this store's items is refunded (order/payment_split.refund_for).
+  const { paidOnline, money } = storePayment(order);
+  const prepaid = paidOnline > 0;
 
   const [confirming, setConfirming] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -96,7 +99,7 @@ export default function OrderStatusControl({ order, onChange }) {
         <DialogTitle sx={{ fontWeight: 700 }}>Cancel your part of this order?</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            The items go back into your stock{prepaid ? ' and the customer gets a full refund' : ''}.
+            The items go back into your stock{prepaid ? ` and the customer gets back the ${money(paidOnline)} they paid online` : ''}.
             Cancellations count towards your cancellation rate, so pick the real reason.
           </Typography>
           <RadioGroup value={reason} onChange={(e) => setReason(e.target.value)}>

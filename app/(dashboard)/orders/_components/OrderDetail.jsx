@@ -38,6 +38,7 @@ import { useRouter } from 'next/navigation';
 import dayjs from 'dayjs';
 import Swal from 'sweetalert2';
 import PageContainer from '@/components/PageContainer';
+import { paymentLabel, storePayment } from './payment';
 
 // Shipment status colours now come from the single design base (SHIPMENT_STATUS).
 
@@ -534,7 +535,7 @@ export default function OrderDetailPage({ id }) {
             <Paper sx={{ px: { xs: 1.5, sm: 2 }, py: 1, height: '100%' }}>
               <Typography variant="overline">Payment Method</Typography>
               <Typography variant="body1" sx={{ mb: 1, overflowWrap: 'anywhere' }}>
-                {(order.payment_method || '').replace(/_/g, ' ').toUpperCase() || '—'}
+                {paymentLabel(order)}
               </Typography>
             </Paper>
           </Grid>
@@ -737,14 +738,8 @@ export default function OrderDetailPage({ id }) {
         </Box>
         <Divider sx={{ my: 3 }} />
 
-        {/* Deposit paid online, rest in cash on delivery (backend order/payment_split.py). */}
-        {order.payment_method === 'part_payment' && (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            Part paid: the customer paid GHS {Number(order.amount_paid || 0).toFixed(2)} online.
-            GHS {Number(order.balance_due || 0).toFixed(2)} is collected in cash on delivery
-            {order.vendors?.length > 1 ? ' (for the whole order, all stores)' : ''}.
-          </Alert>
-        )}
+        {/* Pay on delivery / part payment, for this store's items (backend order/balance.py). */}
+        <StorePaymentNote order={order} />
 
         {held && (
           <Alert severity="warning" sx={{ mb: 2 }}>
@@ -798,5 +793,25 @@ export default function OrderDetailPage({ id }) {
     >
       <Box sx={{ display: 'flex', flex: 1, width: '100%' }}>{renderShow()}</Box>
     </PageContainer>
+  );
+}
+/** What the customer paid online for this store's items, and the cash the rider still collects. */
+function StorePaymentNote({ order }) {
+  const { atDoor, paidOnline, toCollect, paidInFull, money } = storePayment(order);
+  if (!atDoor || !order.store_payment || order.status === 'canceled') return null;
+  if (paidInFull) {
+    return (
+      <Alert severity="success" sx={{ mb: 2 }}>
+        <strong>Paid in full online.</strong> The customer paid {money(paidOnline)} for your items.
+        Don&apos;t collect any cash on delivery.
+      </Alert>
+    );
+  }
+  return (
+    <Alert severity="info" sx={{ mb: 2 }}>
+      <strong>Collect {money(toCollect)} in cash on delivery</strong> (your items and your delivery fee).
+      {paidOnline > 0 ? ` The customer already paid ${money(paidOnline)} online.` : ''} If they pay the rest
+      online before delivery, this changes to &quot;paid in full&quot; and you&apos;ll get a notification.
+    </Alert>
   );
 }

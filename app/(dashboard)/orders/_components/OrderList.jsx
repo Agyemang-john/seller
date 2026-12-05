@@ -24,6 +24,7 @@ import { downloadCsv } from '@/libs/seller-ops';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { ORDER_STATUS, getStatusEntry, CATEGORICAL_COLORS } from '@/theme/designTokens';
+import { paymentLabel } from './payment';
 
 dayjs.extend(relativeTime);
 
@@ -175,7 +176,7 @@ function MobileOrderCard({ order, onView }) {
       {order.vendor_delivery_status && (
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 1.25 }}>
           <Typography variant="caption" color="text.disabled">
-            {(order.payment_method || '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+            {paymentLabel(order)}
           </Typography>
           <StatusBadge value={order.vendor_delivery_status} />
         </Stack>
@@ -302,9 +303,6 @@ export default function OrderList() {
   const rangeStart = totalCount === 0 ? 0 : (page - 1) * pageSize + 1;
   const rangeEnd   = Math.min(page * pageSize, totalCount);
   const isFiltered = !!(status || queue || search);
-
-  const formatPayment = (method) =>
-    (method || '—').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
     <Box>
@@ -607,7 +605,7 @@ export default function OrderList() {
                         {/* Payment */}
                         <TableCell>
                           <Typography sx={{ fontSize: 12, whiteSpace: 'nowrap' }} color="text.secondary">
-                            {formatPayment(order.payment_method)}
+                            {paymentLabel(order)}
                           </Typography>
                         </TableCell>
 
